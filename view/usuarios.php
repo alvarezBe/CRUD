@@ -1,3 +1,18 @@
+<?php
+session_start(); // Iniciamos la sesión para poder usar variables de sesión
+#Incluir todos los archivos necesarios para la conexion a la base de datos y el registro de personas
+include "../config/database.php"; // Incluye el archivo de configuración de la base de datos
+include "../controller/registro_personas.php"; // Incluye el archivo de registro de personas
+// Cambio a futuro: utilizar  require_once, cuando los archivos sean indispensables para el funcionamiento
+
+#PRG 2 (Post/Redirect/Get) para evitar el reenvío del formulario al actualizar la página
+
+// isset() comprueba si la variable de sesión 'mensaje' está definida, es decir, si existe un mensaje para mostrar
+if (isset($_SESSION['mensaje'])) {
+    $mensaje = $_SESSION['mensaje']; // Guardamos el mensaje en una variable local
+    unset($_SESSION['mensaje']); // Eliminamos el mensaje de la variable de sesión para que no se muestre nuevamente al actualizar la página
+}
+?>
 <!DOCTYPE html>
 <html lang="es">
 
@@ -26,7 +41,16 @@
             <!-- Diseño del formulario, documentación de bootstrap -->
             <!-- col-4 indica que el formulario ocupará 4 columnas de un total de 12, p-3 agrega espacio alrededor del formulario -->
 
-            <form class="col-4 p-3" method="POST" action=""> <!-- Pendiente el metodo de envio -->
+            <!--PRG 3 (Post/Redirect/Get)-->
+            <?php if (isset($mensaje)):?>
+
+                <div class="alert alert-info">
+                    <?php echo htmlspecialchars($mensaje, ENT_QUOTES); ?>
+                </div>
+
+            <?php endif; ?>    
+
+            <form class="col-12 col-md-4 p-3" method="POST" action="">
                 <h3 class="text-center text-success">Registro de personas</h3>
 
                 <!-- m= margin, b= dirección de abajo, 3= tamaño del margen -->
@@ -45,22 +69,23 @@
                         <option value="">Elija el género</option>
                         <option value="Masculino">Masculino</option> <!-- value nos sirve para identificar el valor seleccionado, asi depende del valor seleccionado se enviara al servidor -->
                         <option value="Femenino">Femenino</option>
+                        <option value="Otro">Otro</option>
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label for="fechaNacimiento" class="form-label">Fecha de nacimiento</label>
-                    <input type="date" class="form-control" name="fechaNacimiento" id="fechaNacimiento" aria-describedby="fechaNacimientoHelp" required>
+                    <label for="fecha_nacimiento" class="form-label">Fecha de nacimiento</label>
+                    <input type="date" class="form-control" name="fecha_nacimiento" id="fecha_nacimiento" max="<?php echo date('Y-m-d'); ?>" aria-describedby="fecha_nacimientoHelp" required> <!-- max establece la fecha máxima permitida -->
                 </div>
                 <div class="mb-3">
-                    <label for="exampleInputPassword1" class="form-label">Password</label>
-                    <input type="password" class="form-control" name="password" id="exampleInputPassword1" required>
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" name="password" id="password" required>
                 </div>
-                <button type="submit" class="btn btn-success">Registrar</button>
+                <button type="submit" class="btn btn-success" name="btn_registrar" value="Ok">Registrar</button>
             </form>
 
             <!-- Sección de la tabla -->
-            <!-- col-8 indica que el formulario ocupará 8 columnas de un total de 12, p-4 agrega espacio alrededor del formulario -->
-            <div class="col-8 p-4">
+            <!-- col-12 indica que la tabla ocupará 12 columnas de un total de 12, p-4 agrega espacio alrededor del formulario -->
+            <div class="col-12 col-md-8 p-4">
                 <div class="table-responsive"> <!-- table-responsive permite que la tabla se vea bien en dispositivos móviles -->
                     <table class="table table-striped table-hover"> <!-- Aplica estilo de cebra y iluminacion al pasar el cusor por encima -->
                         <thead>
@@ -75,7 +100,9 @@
                         </thead>
                         <tbody>
                             <?php
-                            include "../config/database.php"; // Incluye el archivo de configuración de la base de datos
+                            //include "../config/database.php"; // Incluye el archivo de configuración de la base de datosm, solo se incluye una vez al inicio del archivo, no es necesario incluirlo nuevamente
+                            // Mejora futura: indicar las columnas que se desean obtener en la consulta sql
+                            // Mejora futura: Comprobar si la consulta sql se ejecutó correctamente antes de iterar sobre los resultados, implementar manejo de errores y mostrar un mensaje de error si la consulta falla
                             $sql = $conexion->query("SELECT * FROM usuarios"); // Realiza una consulta SQL para obtener todos los usuarios
 
                             // Itera sobre los resultados de la consulta y genera una fila de tabla para cada usuario
@@ -84,11 +111,11 @@
                             while ($datos = $sql->fetch_object()) { ?> <!-- El while recorre todos los resultados de la consulta sql -->
 
                                 <tr>
-                                    <th><?php echo $datos->id ?></th> <!-- Muestra el ID del usuario -->
-                                    <td><?php echo $datos->nombre ?></td>
-                                    <td><?php echo $datos->genero ?></td>
-                                    <td><?php echo $datos->fecha_nacimiento ?></td>
-                                    <td><?php echo $datos->password ?></td>
+                                    <th><?php echo (int) $datos->id ?></th> <!-- Convertivos el ID en entero, Muestra el ID del usuario -->
+                                    <td><?php echo htmlspecialchars($datos->nombre, ENT_QUOTES, 'UTF-8'); ?></td> <!-- htmlspecialchars() convierte caracteres especiales en entidades HTML para evitar inyecciones de código -->
+                                    <td><?php echo htmlspecialchars($datos->gmail, ENT_QUOTES, 'UTF-8'); ?></td> <!-- ENT_QUOTES convierte comillas y otros caracteres especiales en entidades HTML -->
+                                    <td><?php echo htmlspecialchars($datos->genero, ENT_QUOTES, 'UTF-8'); ?></td> <!-- UTF-8 especifica el juego de caracteres -->
+                                    <td><?php echo htmlspecialchars($datos->fecha_nacimiento, ENT_QUOTES, 'UTF-8'); ?></td> <!-- cada  ->nombre, gmail, genero, fecha_nacimiento es por la base de datos -->
                                     <td>
                                         <!-- btn clase obligatoria para convertir button, a o input en boton -->
                                         <!-- btn-sm reduce el tamaño del botón a pequeño -->
