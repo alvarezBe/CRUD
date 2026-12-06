@@ -14,6 +14,6 @@ if ($conexion->connect_error) {
     die("Error de conexion: " . $conexion->connect_error);
 }
 
-echo "Conexion exitosa a la base de datos";
+//echo "Conexion exitosa a la base de datos"; lo ocultamos para que el archivo database.php solo se encargue de la conexion a la base de datos y no muestre mensajes innecesarios
 
 ?>
